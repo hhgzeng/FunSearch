@@ -1,0 +1,56 @@
+{
+  "name": "bin_packing_small",
+  "task": "bin_packing",
+  "seed": 0,
+  "llm": {
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "api_key": "",
+    "mode": "chat",
+    "temperature": 1.0,
+    "max_tokens": 1024,
+    "thinking": "disabled",
+    "max_retries": 3,
+    "timeout_seconds": 180
+  },
+  "database": {
+    "functions_per_prompt": 2,
+    "num_islands": 4,
+    "reset_period_seconds": 300,
+    "cluster_sampling_temperature_init": 0.1,
+    "cluster_sampling_temperature_period": 600
+  },
+  "num_samplers": 4,
+  "num_evaluators": 4,
+  "samples_per_prompt": 2,
+  "budget": {
+    "max_samples": 600,
+    "max_seconds": 3600
+  },
+  "task_params": {
+    "train_sets": [
+      0,
+      1
+    ],
+    "timeout_seconds": 20,
+    "signature": "(item: float, bins: np.ndarray) -> np.ndarray"
+  },
+  "paper_reference": {
+    "note": "以下为论文/上游代码的原始参数，仅作对照，本次实验不采用",
+    "llm": "Codey (PaLM2 代码模型)，代码续写接口",
+    "total_samples": "约 10^6 量级",
+    "functions_per_prompt": 2,
+    "num_islands": 10,
+    "reset_period_seconds": 14400,
+    "cluster_sampling_temperature_init": 0.1,
+    "cluster_sampling_temperature_period": 30000,
+    "num_samplers": 15,
+    "num_evaluators": 150,
+    "samples_per_prompt": 4,
+    "train": "与 OR1 同规模（120 items）的生成实例",
+    "test": "OR1–OR4 全量 + Weibull 5k/10k/100k",
+    "metric": "超出 L2 下界的箱子比例（Table 1）",
+    "evaluator_timeout_seconds": 30
+  }
+}

@@ -1,0 +1,13 @@
+[project]
+name = "funsearch"
+version = "0.1.0"
+description = "FunSearch 小规模复现实验"
+requires-python = ">=3.12"
+dependencies = [
+    "absl-py>=2.5.1",
+    "numpy>=2.5.5",
+    "openai>=3.68.0",
+    "python-dotenv>=1.2.4",
+    "scipy>=1.18.1",
+    "tiktoken>=0.14.0",
+]

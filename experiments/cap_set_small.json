@@ -1,0 +1,63 @@
+{
+  "name": "cap_set_small",
+  "task": "cap_set",
+  "seed": 0,
+  "llm": {
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "api_key": "",
+    "mode": "chat",
+    "temperature": 1.0,
+    "max_tokens": 1024,
+    "thinking": "disabled",
+    "max_retries": 3,
+    "timeout_seconds": 180
+  },
+  "database": {
+    "functions_per_prompt": 2,
+    "num_islands": 4,
+    "reset_period_seconds": 300,
+    "cluster_sampling_temperature_init": 0.1,
+    "cluster_sampling_temperature_period": 600
+  },
+  "num_samplers": 4,
+  "num_evaluators": 4,
+  "samples_per_prompt": 2,
+  "budget": {
+    "max_samples": 600,
+    "max_seconds": 3600
+  },
+  "task_params": {
+    "train_n": [
+      4,
+      5,
+      6
+    ],
+    "eval_n": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "timeout_seconds": 20,
+    "signature": "(el: tuple[int, ...], n: int) -> float"
+  },
+  "paper_reference": {
+    "note": "以下为论文/上游代码的原始参数，仅作对照，本次实验不采用",
+    "llm": "Codey (PaLM2 代码模型)，代码续写接口，temperature/top_p 未在正文给出",
+    "total_samples": "约 10^6 量级",
+    "functions_per_prompt": 2,
+    "num_islands": 10,
+    "reset_period_seconds": 14400,
+    "cluster_sampling_temperature_init": 0.1,
+    "cluster_sampling_temperature_period": 30000,
+    "num_samplers": 15,
+    "num_evaluators": 150,
+    "samples_per_prompt": 4,
+    "cap_set_target": "n=8 维直接构造，目标 512（140 次实验中 4 次成功）",
+    "evaluator_timeout_seconds": 30
+  }
+}
