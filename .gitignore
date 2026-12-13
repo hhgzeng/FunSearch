@@ -18,6 +18,9 @@ funsearch_repo/
 paper/*.pdf
 paper/paper.txt
 
+# 指向 funsearch_repo 的软链接，由 scripts/setup_upstream.sh 重建
+src/funsearch/implementation
+
 # 系统与编辑器
 .DS_Store
 .idea/

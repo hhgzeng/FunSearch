@@ -238,7 +238,7 @@ class MockLLM:
   async def draw_samples(self, prompt: str) -> tuple[list[str], Usage]:
     import re  # pylint: disable=g-import-not-at-top
     name = re.findall(r'^def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(', prompt, re.MULTILINE)[-1]
-    header = re.search(rf'^def\s+{re.escape(name)}\s*\(.*$', prompt, re.MULTILINE).group(0)
+    header = re.search(rf'^def\s+{re.escape(name)}\s*\(.*$', prompt, re.MULTILINE).group(0) # type: ignore
     bodies = re.findall(r'^def\s+[A-Za-z_][A-Za-z0-9_]*\s*\(.*?\n(?:  .*\n|\n)*', prompt,
                         re.MULTILINE)
     base = bodies[0] if bodies else header + '\n  return 0.0\n'

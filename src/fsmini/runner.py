@@ -14,7 +14,7 @@ import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Sequence
+from typing import Any
 
 from funsearch.implementation import code_manipulation
 from funsearch.implementation import config as config_lib

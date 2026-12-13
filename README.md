@@ -147,16 +147,72 @@ prompt 长度按“官方 prompt 结构 + 论文发现函数规模”实测：ca
 
 ## 6. 目录结构
 
+> 标注说明：🔒 = 含密钥，已在 `.gitignore` 中、不随仓库上传；📦 = 体积大/版权内容，默认不上传，克隆后需重建；
+> ⚙️ = 运行时自动生成；🔗 = 软链接。
+
 ```
-paper/                     论文 PDF 与抽取的文本
-funsearch_repo/            官方仓库（未修改）
-src/funsearch/implementation -> 软链接到官方实现
-src/fsmini/                llm.py（DeepSeek/OpenAI 兼容）、sandbox.py（子进程沙箱）、runner.py（主循环）
-tasks/                     cap_set.py、bin_packing.py（规格、基线、数据生成）
-scripts/                   prepare_data.py、run_experiment.py、estimate.py、evaluate_results.py
-experiments/               两个小规模实验配置（含 paper_reference 原始参数）
-data/                      官方数据集抽取 + 小规模训练/测试集
-results/                   每次实验的 samples.jsonl、summary.json、best_program.py、evaluation.json
+FunSearch/
+├── README.md                      本说明文档（复现范围、运行方式、参数对照、评估口径）
+├── .env                        🔒 实际使用的密钥配置（DEEPSEEK_API_KEY / MODEL / BASE_URL），需自行填写
+├── .env.example                   .env 的模板备份，可删；仅作字段说明
+├── .gitignore                     忽略 .venv/、.env、results/、funsearch_repo/、paper PDF、软链接等
+├── pyproject.toml                 uv 项目定义：包名、requires-python>=3.12、依赖清单（numpy/scipy/openai/tiktoken/…）
+├── uv.lock                        uv 锁定的依赖精确版本，保证 `uv sync` 可复现
+│
+├── paper/                      📦 论文原文与抽取文本
+│   ├── Mathematical discoveries …pdf   Nature 625, 468–473 (2024) 论文 PDF
+│   └── paper.txt                       从 PDF 抽取的纯文本，便于检索/引用原文数值
+│
+├── funsearch_repo/             📦 官方仓库 google-deepmind/funsearch 的克隆（未改动）
+│   ├── implementation/             核心算法实现，被 src/funsearch/implementation 软链接直接复用
+│   │   ├── funsearch.py                主循环编排：Sampler/Evaluator 与 IsolatedProgramsDatabase 的调度
+│   │   ├── sampler.py                  构造 best-shot prompt、调用 LLM、按 temperature 采样
+│   │   ├── evaluator.py                运行程序评估打分（官方 Sandbox 为 NotImplementedError，本项目另实现）
+│   │   ├── programs_database.py        岛屿模型、按 signature 聚类、Boltzmann 采样、周期重置
+│   │   ├── code_manipulation.py        从回复中抽取/改写函数体、解析函数签名与版本号
+│   │   ├── config.py                   实验参数数据结构（本项目 experiments/*.json 映射到此）
+│   │   └── *_test.py                   官方自带的单元测试（code_manipulation/evaluator/funsearch/programs_database）
+│   ├── cap_set/                    官方 cap set 任务 notebook（本项目规格来源）
+│   ├── bin_packing/                官方装箱任务 notebook + 数据集脚本
+│   ├── admissible_set/             官方其它任务：可采纳集
+│   ├── corner_free_set/            官方其它任务：无角集
+│   ├── cyclic_graphs/              官方其它任务：循环图（cap set 的上界构造）
+│   ├── README.md / CONTRIBUTING.md / LICENSE   官方仓库说明、贡献指南、Apache-2.0 许可
+│   └── .gitignore
+│
+├── src/
+│   ├── fsmini/                     ★ 本项目自写的小规模实现（替换上游的分布式/续写依赖）
+│   │   ├── llm.py                      OpenAI 兼容（DeepSeek）采样器：chat / FIM 两种模式，关闭 thinking 以保留温度
+│   │   ├── runner.py                   主循环：asyncio 并发采样 + 线程池并行评估，加入 max_samples/max_seconds 预算控制
+│   │   └── sandbox.py                  子进程沙箱：超时 + 临时目录执行 LLM 生成代码（仅隔离，非安全沙箱）
+│   └── funsearch/
+│       ├── __init__.py                 使 funsearch 成为可导入包
+│       └── implementation          🔗 软链接 → ../../funsearch_repo/implementation（由 setup_upstream.sh 建立）
+│
+├── tasks/                        两个复现任务的规格与基线
+│   ├── cap_set.py                    cap set 贪心构造的 skeleton、初始 priority、合法校验（is_cap_set）与 n 配置
+│   └── bin_packing.py                在线一维装箱的 skeleton、best/first fit 基线、Weibull 数据生成与 L1 下界指标
+│
+├── scripts/                      可执行入口脚本
+│   ├── __init__.py                   包标记
+│   ├── setup_upstream.sh             克隆官方仓库并建立 src/funsearch/implementation 软链接（克隆后第一步）
+│   ├── prepare_data.py               拟合 Weibull 参数、生成小规模装箱训练/测试集 → data/bin_packing_small.json
+│   ├── run_experiment.py             跑一次实验（--smoke 自检 / --mock 假 LLM / 预算与输出开关），结果写入 results/
+│   ├── estimate.py                   不调 API 预估 token/费用/耗时（--measure 实测单请求延迟）
+│   └── evaluate_results.py           评估某次 results/ 输出：校验解合法性 + 与基线/论文数值四方对比
+│
+├── experiments/                  实验配置（JSON，映射到上游 config；含 paper_reference 原始参数备查）
+│   ├── cap_set_small.json            cap set 小规模参数（岛屿数、采样预算、温度周期、n 训练/评估范围等）
+│   └── bin_packing_small.json        装箱小规模参数（训练/测试实例、预算、基线对照等）
+│
+├── data/                         数据文件
+│   ├── bin_packing_datasets.json     从官方抽取的 OR / Weibull 装箱实例（测试集来源）
+│   └── bin_packing_small.json    ⚙️ prepare_data.py 生成的小规模训练/测试集
+│
+└── results/                      ⚙️ 每次实验的输出目录（gitignore，跑完才出现；--out 可改路径）
+    ├── cap_set_small/                该次实验产出：
+    │   └── （samples.jsonl / summary.json / best_program.py / evaluation.json）
+    └── bin_packing_small/            同上，装箱实验的产出目录
 ```
 
 ## 7. 已知差异与风险
